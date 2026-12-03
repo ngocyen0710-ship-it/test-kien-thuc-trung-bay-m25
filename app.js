@@ -116,8 +116,30 @@ const demoQuestions = [
 const cfg = window.APP_CONFIG || {};
 const configured = /^https:\/\/.+\.supabase\.co\/?$/.test(cfg.supabaseUrl||'') && !!cfg.supabaseAnonKey;
 const durationMinutes = Number(cfg.durationMinutes) > 0 ? Number(cfg.durationMinutes) : 15;
+const validAreas = new Set(['KV_1','KV_2','KV_3A','KV_3B','KV_4','KV_5','KV_6','KV_8A','KV_8B','KV_9A','KV_9B','KV_10A','KV_10B']);
+function uppercaseText(value){return String(value??'').toLocaleUpperCase('vi-VN')}
+function uppercaseField(el){
+  const original=el.value;const transformed=uppercaseText(original);
+  if(original===transformed)return;
+  const from=el.selectionStart,to=el.selectionEnd;
+  el.value=transformed;
+  if(document.activeElement===el && from!==null && to!==null){
+    const a=uppercaseText(original.slice(0,from)).length;
+    const b=uppercaseText(original.slice(0,to)).length;
+    el.setSelectionRange(a,b);
+  }
+}
 let questions=[], answers={}, index=0, student={}, seconds=durationMinutes*60, interval=null, submitted=false, startedAt=0, attemptId=null;
 const $ = id => document.getElementById(id);
+for(const id of ['fullName','employeeCode']){
+  const el=$(id);
+  let composing=false;
+  el.addEventListener('compositionstart',()=>{composing=true});
+  el.addEventListener('compositionend',()=>{composing=false;uppercaseField(el)});
+  el.addEventListener('input',event=>{if(!composing&&!event.isComposing)uppercaseField(el)});
+  el.addEventListener('blur',()=>uppercaseField(el));
+}
+
 function show(name){document.querySelectorAll('.screen').forEach(n=>n.classList.remove('active'));$(name).classList.add('active');window.scrollTo(0,0)}
 function safeText(el, value){el.textContent=String(value??'')}
 async function rpc(name,payload={}){
@@ -137,18 +159,25 @@ $('modeNote').textContent=configured?'Khi nộp, bài làm và điểm số sẽ
 $('startForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Đang tải câu hỏi…';
   try{
-    student={name:$('fullName').value.trim(),group:$('className').value.trim()};
-    if(student.name.length<2||!student.group)throw new Error('Vui lòng nhập đầy đủ thông tin.');
+    uppercaseField($('fullName'));uppercaseField($('employeeCode'));
+    student={
+      name:uppercaseText($('fullName').value.trim()),
+      employeeCode:uppercaseText($('employeeCode').value.trim()),
+      area:$('areaCode').value
+    };
+    if(student.name.length<2||student.name.length>100)throw new Error('Vui lòng nhập họ và tên.');
+    if(!student.employeeCode||student.employeeCode.length>40)throw new Error('Vui lòng nhập mã nhân sự hợp lệ.');
+    if(!validAreas.has(student.area))throw new Error('Vui lòng chọn khu vực.');
     questions=await loadQuestions();
     // Supabase issues a random attempt ID and records the start time on the server.
     attemptId=null;
     if(configured){
-      const started=await rpc('start_m25_attempt',{p_name:student.name,p_group:student.group});
-      if(!started || !started.attempt_id)throw new Error('Chưa bật tính năng đo thời gian trên Supabase. Hãy chạy tệp SQL TOP 3 trước.');
+      const started=await rpc('start_m25_attempt_profile',{p_name:student.name,p_employee_code:student.employeeCode,p_area_code:student.area});
+      if(!started || !started.attempt_id)throw new Error('Chưa bật biểu mẫu mới trên Supabase. Hãy chạy tệp SQL cập nhật thông tin học viên.');
       attemptId=started.attempt_id;
     }
     answers={};index=0;submitted=false;seconds=durationMinutes*60;startedAt=Date.now();
-    safeText($('studentLabel'),student.name+' · '+student.group);show('exam');render();clock();interval=setInterval(clock,1000);
+    safeText($('studentLabel'),student.name+' · '+student.employeeCode+' · '+student.area);show('exam');render();clock();interval=setInterval(clock,1000);
   }catch(err){alert('Không thể bắt đầu: '+err.message)}finally{btn.disabled=false;btn.innerHTML='Bắt đầu làm bài <span>→</span>'}
 });
 function clock(){
@@ -232,7 +261,7 @@ function renderLeaderboard(items){
       const entry=byRank.get(rank);
       const card=document.createElement('article');
       card.className='podium-card rank-'+rank+(entry?' has-entry':' empty-entry');
-      const med=document.createElement('div');med.className='podium-medal';med.textContent=rank===1?'🥇':rank===2?'🥈':'🥉';
+      const med=document.createElement('div');med.className='podium-medal';med.textContent=String(rank);
       const rankLabel=document.createElement('div');rankLabel.className='podium-place';rankLabel.textContent='TOP '+rank;
       const name=document.createElement('div');name.className='podium-name';safeText(name,entry?.name||'Chưa có học viên');
       const score=document.createElement('div');score.className='podium-score';safeText(score,entry?(entry.score+' / '+entry.total+' câu đúng'):'— / 10');
