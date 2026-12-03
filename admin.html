@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30241e">
+  <meta name="description" content="M25 Training - Bảng quản trị kết quả kiểm tra dành cho người được cấp quyền.">
+  <title>M25 | Trung tâm quản trị kết quả</title>
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand"><div class="brand-star">✦</div><div><b>M25<span>TRAINING</span></b><small>TRUNG TÂM QUẢN TRỊ</small></div></div>
+      <div class="header-right"><span class="only-desktop"><i class="status-dot"></i> Phân tích kết quả · Kênh GT</span><button type="button" id="logoutBtn" class="button button-ghost" hidden>Đăng xuất</button></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="loginView" class="login-layout">
+      <div class="login-pitch">
+        <span class="eyebrow">DÀNH RIÊNG CHO NGƯỜI QUẢN LÝ</span>
+        <h1>Thông tin rõ ràng.<br><em>Quyết định chính xác.</em></h1>
+        <p>Theo dõi tiến độ đánh giá kiến thức trưng bày Karofi M25 trên 13 khu vực, trong một màn hình duy nhất.</p>
+        <div class="login-perks"><span>✦ Quản lý kết quả</span><span>✦ Phân tích câu hỏi</span><span>✦ Xuất báo cáo Excel/CSV</span></div>
+      </div>
+      <div class="login-card">
+        <div class="card-eyebrow">M25 · QUẢN TRỊ</div>
+        <h2>Đăng nhập</h2>
+        <p>Chỉ tài khoản quản trị được cấp quyền mới có thể xem thông tin học viên.</p>
+        <form id="loginForm">
+          <label for="email">Email quản trị</label>
+          <input id="email" name="email" type="email" placeholder="email@congty.vn" autocomplete="username" required>
+          <label for="password">Mật khẩu</label>
+          <input id="password" name="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+          <button id="loginButton" class="button button-primary button-full" type="submit">Đăng nhập bảng quản trị <span>→</span></button>
+          <p id="loginError" class="form-message" role="alert"></p>
+        </form>
+        <div class="lock-note">♙ Không dùng mật khẩu GitHub hoặc mật khẩu cơ sở dữ liệu Supabase. Dùng mật khẩu tài khoản quản trị đã tạo trong Authentication → Users.</div>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="dashboard" hidden>
+      <div class="dashboard-hero">
+        <div>
+          <span class="eyebrow">BÁO CÁO ĐÀO TẠO · KÊNH GT</span>
+          <h1>Tổng quan <em>kết quả M25.</em></h1>
+          <p>Thống kê theo bộ lọc. Điểm cao hơn được ưu tiên; cùng điểm xét thời gian làm bài.</p>
+        </div>
+        <div class="hero-side"><small>DỮ LIỆU CẬP NHẬT</small><strong id="lastUpdated">—</strong><button type="button" id="refreshBtn" class="button button-light">↻ Làm mới dữ liệu</button></div>
+      </div>
+
+      <div id="loadingBar" class="loading-strip" role="status">Đang tải dữ liệu...</div>
+      <section class="filter-card" aria-label="Bộ lọc báo cáo">
+        <div class="section-label">BỘ LỌC THỐNG KÊ</div>
+        <div class="filter-grid">
+          <div class="filter-item search-item"><label for="searchInput">Tìm tên / mã nhân sự</label><input id="searchInput" type="search" placeholder="Nhập họ tên hoặc mã nhân sự..."></div>
+          <div class="filter-item"><label for="areaFilter">Khu vực</label><select id="areaFilter"><option value="">Tất cả khu vực</option></select></div>
+          <div class="filter-item"><label for="fromDate">Từ ngày</label><input id="fromDate" type="date"></div>
+          <div class="filter-item"><label for="toDate">Đến ngày</label><input id="toDate" type="date"></div>
+          <div class="filter-item"><label for="passMark">Điểm đạt từ</label><select id="passMark"><option value="6">6/10</option><option value="7">7/10</option><option value="8" selected>8/10</option><option value="9">9/10</option><option value="10">10/10</option></select></div>
+        </div>
+        <div class="filter-actions"><span id="filterCount">Đang tải dữ liệu...</span><div><button id="resetBtn" type="button" class="button button-outline">Đặt lại lọc</button><button id="downloadBtn" type="button" class="button button-primary">↓ Xuất Excel / CSV</button></div></div>
+      </section>
+
+      <section class="kpis" aria-label="Chỉ số kết quả">
+        <article class="kpi"><span class="kpi-icon">◎</span><div class="kpi-name">SỐ LƯỢT LÀM BÀI</div><strong id="kpiAttempts">—</strong><small id="kpiAttemptsFoot">Tất cả lượt nộp</small></article>
+        <article class="kpi"><span class="kpi-icon">♙</span><div class="kpi-name">NHÂN SỰ THAM GIA</div><strong id="kpiEmployees">—</strong><small>Mỗi mã nhân sự tính 1 người</small></article>
+        <article class="kpi"><span class="kpi-icon">✦</span><div class="kpi-name">ĐIỂM TRUNG BÌNH</div><strong id="kpiAverage">—</strong><small>Trên thang điểm 10</small></article>
+        <article class="kpi"><span class="kpi-icon">◈</span><div class="kpi-name">TỶ LỆ ĐẠT</div><strong id="kpiPass">—</strong><small id="kpiPassFoot">Theo ngưỡng 8/10</small></article>
+      </section>
+
+      <div class="analytics-grid">
+        <section class="card top-card"><div class="card-heading"><div><span class="eyebrow">BẢNG THÀNH TÍCH</span><h2>Top 10 học viên nổi bật</h2></div><span class="card-icon">♛</span></div><p class="minor">Mỗi mã nhân sự lấy lượt hợp lệ có điểm cao nhất; cùng điểm ưu tiên thời gian ngắn nhất.</p><div id="topTen" class="top-list"><div class="empty">Đang tải...</div></div></section>
+        <section class="card area-card"><div class="card-heading"><div><span class="eyebrow">PHÂN BỔ HỌC VIÊN</span><h2>Kết quả theo khu vực</h2></div><span class="card-icon">◫</span></div><p class="minor">Số lượt làm bài tại từng khu vực theo bộ lọc hiện tại.</p><div id="areaStats" class="area-stats"><div class="empty">Đang tải...</div></div></section>
+      </div>
+
+      <section class="card question-card"><div class="card-heading"><div><span class="eyebrow">CHẤT LƯỢNG ĐÀO TẠO</span><h2>Mức độ hiểu từng câu hỏi</h2></div><span class="card-icon">▥</span></div><p class="minor">Tỷ lệ trả lời đúng theo bộ đáp án hiện tại. Nếu nội dung/đáp án câu hỏi đã thay đổi trong các đợt trước, hãy cân nhắc thống kê theo từng đợt.</p><div id="questionStats" class="question-grid"><div class="empty">Đang tải...</div></div></section>
+
+      <section class="card table-card"><div class="card-heading"><div><span class="eyebrow">DỮ LIỆU CHI TIẾT</span><h2>Danh sách bài làm</h2></div><span class="card-icon">☷</span></div><div class="table-scroll"><table><thead><tr><th>Học viên</th><th>Mã nhân sự</th><th>Khu vực</th><th class="center">Điểm</th><th class="center">Thời gian</th><th>Ngày nộp</th><th class="center">Chi tiết</th></tr></thead><tbody id="resultRows"><tr><td colspan="7">Đang tải...</td></tr></tbody></table></div><div class="table-footer"><span id="tableCount">—</span><div class="pager"><button type="button" id="prevPage" class="button button-outline" disabled>← Trước</button><span id="pageInfo">—</span><button type="button" id="nextPage" class="button button-outline" disabled>Sau →</button></div></div></section>
+      <p class="bottom-note">M25 Training · Dữ liệu nhân sự dành riêng cho tài khoản được cấp quyền. Không chia sẻ tài khoản hoặc file xuất ra bên ngoài.</p>
+    </section>
+  </main>
+  <div id="detailModal" class="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="modal-head"><h2 id="detailTitle">Chi tiết bài làm</h2><button id="closeModal" class="modal-close" type="button" aria-label="Đóng">×</button></div><div id="detailContent"></div></div></div>
+  <script src="config.js"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
