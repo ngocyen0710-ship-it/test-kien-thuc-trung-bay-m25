@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#092c42" />
+  <title>SkillCheck | Bài kiểm tra năng lực</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><div class="brand"><span class="mark">✦</span><span>Skill<span class="accent">Check</span></span></div><div class="pill"><span class="dot"></span> Đánh giá trực tuyến</div></header>
+    <main>
+      <section id="welcome" class="screen active">
+        <div class="hero"><div class="eyebrow">CHÀO MỪNG ĐẾN VỚI BÀI ĐÁNH GIÁ</div><h1>Khám phá năng lực<br/><em>của bạn.</em></h1><p>Một trải nghiệm kiểm tra đơn giản, tập trung và thân thiện trên mọi thiết bị.</p><div class="details"><div>◷ <strong>15 phút</strong><small>Thời lượng</small></div><div>▤ <strong>8 câu hỏi</strong><small>Trắc nghiệm</small></div><div>✓ <strong>Tự động</strong><small>Chấm điểm</small></div></div></div>
+        <div class="panel"><span class="step">BƯỚC 01 / 02</span><h2>Thông tin học viên</h2><p>Vui lòng nhập thông tin để bắt đầu bài kiểm tra.</p><form id="startForm"><label for="fullName">Họ và tên <span>*</span></label><input id="fullName" maxlength="100" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required/><label for="className">Lớp / Nhóm <span>*</span></label><input id="className" maxlength="80" placeholder="Ví dụ: Đào tạo tháng 12" required/><button class="primary" type="submit">Bắt đầu làm bài <span>→</span></button></form><p class="hint" id="modeNote"></p></div>
+      </section>
+      <section id="exam" class="screen"><div class="exam-head"><div><span class="step">BƯỚC 02 / 02</span><h2>Bài kiểm tra năng lực</h2><p id="studentLabel"></p></div><div class="timer" id="timer">◷ 15:00</div></div><div class="progress-top"><span id="progressText">Câu 1 / 8</span><span id="answeredText">Đã trả lời 0 / 8</span></div><div class="track"><div id="progressFill"></div></div><article class="question-card"><div class="eyebrow" id="questionTag">CÂU HỎI 01</div><h2 id="questionTitle"></h2><div id="options" class="options"></div></article><div class="exam-actions"><button id="prevBtn" class="secondary" type="button">← Câu trước</button><button id="nextBtn" class="primary" type="button">Câu tiếp →</button><button id="submitBtn" class="primary" type="button" hidden>Nộp bài ✓</button></div><div class="question-nav" id="questionNav"></div></section>
+      <section id="finish" class="screen"><div class="finish-card"><div class="success-icon">✓</div><span class="step">ĐÃ HOÀN THÀNH</span><h1>Cảm ơn bạn!</h1><p id="finishText"></p><div id="scoreBox" class="score"></div><p class="hint">Bạn có thể đóng trang này sau khi nhận thông báo nộp thành công.</p></div></section>
+    </main><footer>© SkillCheck · Thiết kế tối giản · Học tập hiệu quả</footer>
+  </div>
+  <script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>
