@@ -103,20 +103,20 @@ const demoQuestions = [
   },
   {
     "id": 10,
-    "question": "Khi quan sát tổng thể khu vực trưng bày kệ vách hoặc kệ đảo VIP của Karofi, sự kết hợp giữa máy PLATINUM M25 và các yếu tố nhận diện chung bao gồm những thành phần nào?\nHãy chọn mọi câu trả lời phù hợp",
+    "question": "Theo hướng dẫn trưng bày dòng máy M25 trên quầy kệ, phương án nào dưới đây phù hợp với đúng hình ảnh trưng bày tiêu chuẩn?",
     "options": [
-      "Các bảng giá niêm yết bằng giấy bìa treo tự do trên vòi nước.",
-      "Dòng chữ thương hiệu \"KAROFI - CHUYÊN GIA LỌC NƯỚC THẤU HIỂU - CHUYÊN SÂU\".",
-      "Việc đặt máy PLATINUM (S22/S66) xen kẽ cùng các dòng máy tủ kín họa tiết đường nét vàng.",
-      "Hình ảnh trình chiếu/poster chứng nhận tiêu chuẩn QCVN 6-1:2010/BYT."
+      "Có thể trưng bày M25 riêng hoặc bên cạnh các mã khác cùng thương hiệu.",
+      "Trưng bày sản phẩm cùng bảng giá niêm yết bằng giấy A5 treo trên vòi nước.",
+      "Trưng bày sản phẩm cùng giấy chứng nhận tiêu chuẩn QCVN 6 - 1:2010/BYT.",
+      "Chỉ cần trưng bày riêng biệt một góc, không cần POSM hoặc biển thương hiệu đi kèm."
     ],
-    "is_multiple": true
+    "is_multiple": false
   }
 ];
 const cfg = window.APP_CONFIG || {};
 const configured = /^https:\/\/.+\.supabase\.co\/?$/.test(cfg.supabaseUrl||'') && !!cfg.supabaseAnonKey;
 const durationMinutes = Number(cfg.durationMinutes) > 0 ? Number(cfg.durationMinutes) : 15;
-let questions=[], answers={}, index=0, student={}, seconds=durationMinutes*60, interval=null, submitted=false, startedAt=0;
+let questions=[], answers={}, index=0, student={}, seconds=durationMinutes*60, interval=null, submitted=false, startedAt=0, attemptId=null;
 const $ = id => document.getElementById(id);
 function show(name){document.querySelectorAll('.screen').forEach(n=>n.classList.remove('active'));$(name).classList.add('active');window.scrollTo(0,0)}
 function safeText(el, value){el.textContent=String(value??'')}
@@ -139,7 +139,15 @@ $('startForm').addEventListener('submit',async e=>{
   try{
     student={name:$('fullName').value.trim(),group:$('className').value.trim()};
     if(student.name.length<2||!student.group)throw new Error('Vui lòng nhập đầy đủ thông tin.');
-    questions=await loadQuestions(); answers={};index=0;submitted=false;seconds=durationMinutes*60;startedAt=Date.now();
+    questions=await loadQuestions();
+    // Supabase issues a random attempt ID and records the start time on the server.
+    attemptId=null;
+    if(configured){
+      const started=await rpc('start_m25_attempt',{p_name:student.name,p_group:student.group});
+      if(!started || !started.attempt_id)throw new Error('Chưa bật tính năng đo thời gian trên Supabase. Hãy chạy tệp SQL TOP 3 trước.');
+      attemptId=started.attempt_id;
+    }
+    answers={};index=0;submitted=false;seconds=durationMinutes*60;startedAt=Date.now();
     safeText($('studentLabel'),student.name+' · '+student.group);show('exam');render();clock();interval=setInterval(clock,1000);
   }catch(err){alert('Không thể bắt đầu: '+err.message)}finally{btn.disabled=false;btn.innerHTML='Bắt đầu làm bài <span>→</span>'}
 });
@@ -191,13 +199,65 @@ async function submit(expired){
   if(!expired&&!confirm(missing?'Bạn còn '+missing+' câu chưa trả lời. Vẫn nộp bài?':'Xác nhận nộp bài?'))return;
   submitted=true;clearInterval(interval);$('submitBtn').disabled=true;
   try{
-    const result=configured?await rpc('submit_m25_quiz',{p_name:student.name,p_group:student.group,p_answers:answers}):{demo:true};
+    const result=configured?await rpc('submit_m25_quiz_ranked',{
+      p_attempt_id:attemptId,
+      p_answers:answers,
+      p_show_name:!!$('leaderboardConsent').checked
+    }):{demo:true};
     show('finish');
     safeText($('finishText'),result.demo?'Đây là bản xem thử. Chưa kết nối hệ thống lưu và chấm điểm.':'Bài làm của bạn đã được lưu thành công.');
     safeText($('scoreBox'),result.demo?'Đang ở chế độ xem thử':cfg.showScore===false?'Đã nộp bài':'Điểm: '+result.score+' / '+result.total);
+    safeText($('finishDuration'),result.demo?'':'Thời gian làm bài: '+formatTime(result.duration_seconds)+(result.eligible===false?' · Quá thời gian quy định, không tính xếp hạng':''));
+    refreshLeaderboards();
   }catch(err){
     submitted=false;alert('Chưa lưu được bài: '+err.message+'. Hãy kiểm tra kết nối và nhấn nộp lại.');
     $('submitBtn').disabled=false;
     if(seconds>0)interval=setInterval(clock,1000);
+    else {index=questions.length-1; render();} // Keep a visible retry button after timeout.
   }
 }
+
+
+// Public leaderboard contains only score/time and consented names, never raw answers.
+function formatTime(seconds){
+  const s=Math.max(0,Math.round(Number(seconds)||0));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function renderLeaderboard(items){
+  for(const id of ['leaderboardHome','leaderboardFinish']){
+    const root=$(id);if(!root)continue;
+    root.replaceChildren();
+    const byRank=new Map((Array.isArray(items)?items:[]).map(x=>[Number(x.rank),x]));
+    for(const rank of [2,1,3]){
+      const entry=byRank.get(rank);
+      const card=document.createElement('article');
+      card.className='podium-card rank-'+rank+(entry?' has-entry':' empty-entry');
+      const med=document.createElement('div');med.className='podium-medal';med.textContent=rank===1?'🥇':rank===2?'🥈':'🥉';
+      const rankLabel=document.createElement('div');rankLabel.className='podium-place';rankLabel.textContent='TOP '+rank;
+      const name=document.createElement('div');name.className='podium-name';safeText(name,entry?.name||'Chưa có học viên');
+      const score=document.createElement('div');score.className='podium-score';safeText(score,entry?(entry.score+' / '+entry.total+' câu đúng'):'— / 10');
+      const time=document.createElement('div');time.className='podium-time';safeText(time,entry?('⏱ '+formatTime(entry.duration_seconds)):'— phút — giây');
+      card.append(med,rankLabel,name,score,time);root.append(card);
+    }
+  }
+}
+function boardMessage(message){
+  for(const id of ['leaderboardHome','leaderboardFinish']){
+    const root=$(id);if(!root)continue;root.replaceChildren();
+    const el=document.createElement('p');el.className='leaderboard-info';safeText(el,message);root.append(el);
+  }
+}
+async function refreshLeaderboards(){
+  if(!configured){boardMessage('Bảng TOP 3 sẽ hoạt động sau khi kết nối Supabase.');return;}
+  try{
+    const items=await rpc('get_m25_top3');
+    if(!Array.isArray(items))throw new Error('Dữ liệu bảng xếp hạng không hợp lệ');
+    renderLeaderboard(items);
+  }catch(err){
+    console.error('Không tải được TOP 3:',err);
+    boardMessage('Chưa tải được bảng TOP 3. Hãy kiểm tra đã chạy tệp SQL TOP 3 trên Supabase.');
+  }
+}
+$('refreshBoardHome').addEventListener('click',refreshLeaderboards);
+$('refreshBoardFinish').addEventListener('click',refreshLeaderboards);
+refreshLeaderboards();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#092c42" />
   <title>TEST KIẾN THỨC TRƯNG BÀY – M25 | KAROFI</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=m25top3-1" />
 </head>
 <body>
   <div class="shell">
@@ -13,12 +13,22 @@
     <main>
       <section id="welcome" class="screen active">
         <div class="hero"><div class="eyebrow">BÀI KIỂM TRA KIẾN THỨC · KÊNH GT</div><h1>Kiến thức trưng bày<br/><em>Karofi M25.</em></h1><p>10 câu hỏi kiểm tra kiến thức về quy chuẩn trưng bày máy PLATINUM M25, Topper, POP và cách bố trí tại điểm bán.</p><div class="details"><div>◷ <strong>15 phút</strong><small>Thời lượng</small></div><div>▤ <strong>10 câu hỏi</strong><small>Trắc nghiệm</small></div><div>✓ <strong>Tự động</strong><small>Chấm điểm</small></div></div></div>
-        <div class="panel"><span class="step">BƯỚC 01 / 02</span><h2>Thông tin học viên</h2><p>Vui lòng nhập thông tin để bắt đầu bài kiểm tra.</p><form id="startForm"><label for="fullName">Họ và tên <span>*</span></label><input id="fullName" maxlength="100" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required/><label for="className">Lớp / Nhóm <span>*</span></label><input id="className" maxlength="80" placeholder="Ví dụ: Đào tạo tháng 12" required/><button class="primary" type="submit">Bắt đầu làm bài <span>→</span></button></form><p class="hint" id="modeNote"></p></div>
+        <div class="panel"><span class="step">BƯỚC 01 / 02</span><h2>Thông tin học viên</h2><p>Vui lòng nhập thông tin để bắt đầu bài kiểm tra.</p><form id="startForm"><label for="fullName">Họ và tên <span>*</span></label><input id="fullName" maxlength="100" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required/><label for="className">Lớp / Nhóm <span>*</span></label><input id="className" maxlength="80" placeholder="Ví dụ: Đào tạo tháng 12" required/><label class="board-consent"><input id="leaderboardConsent" type="checkbox" /> <span>Tôi đồng ý công khai họ tên nếu vào TOP 3. Nếu không chọn, tên sẽ được ẩn.</span></label><button class="primary" type="submit">Bắt đầu làm bài <span>→</span></button></form><p class="hint" id="modeNote"></p></div>
+        <aside class="leaderboard-board" aria-label="Bảng xếp hạng TOP 3 học viên">
+          <div class="leaderboard-heading"><div><span class="eyebrow">VINH DANH HỌC VIÊN</span><h2>🏆 TOP 3 · Xuất sắc & nhanh nhất</h2><p>Ưu tiên điểm cao, sau đó xét thời gian làm bài ngắn nhất.</p></div><button type="button" class="leaderboard-refresh" id="refreshBoardHome" aria-label="Làm mới bảng xếp hạng">↻ Làm mới</button></div>
+          <div id="leaderboardHome" class="leaderboard-podium" aria-live="polite"><p class="leaderboard-info">Đang tải bảng xếp hạng…</p></div>
+          <p class="leaderboard-privacy">Chỉ hiển thị tên khi học viên đồng ý. Thời gian được đo bằng máy chủ từ lúc bắt đầu đến lúc nộp bài.</p>
+        </aside>
       </section>
       <section id="exam" class="screen"><div class="exam-head"><div><span class="step">BƯỚC 02 / 02</span><h2>TEST KIẾN THỨC TRƯNG BÀY – M25</h2><p id="studentLabel"></p></div><div class="timer" id="timer">◷ 15:00</div></div><div class="progress-top"><span id="progressText">Câu 1 / 10</span><span id="answeredText">Đã trả lời 0 / 10</span></div><div class="track"><div id="progressFill"></div></div><article class="question-card"><div class="eyebrow" id="questionTag">CÂU HỎI 01</div><h2 id="questionTitle"></h2><p class="question-type" id="questionType"></p><div id="options" class="options"></div></article><div class="exam-actions"><button id="prevBtn" class="secondary" type="button">← Câu trước</button><button id="nextBtn" class="primary" type="button">Câu tiếp →</button><button id="submitBtn" class="primary" type="button" hidden>Nộp bài ✓</button></div><div class="question-nav" id="questionNav"></div></section>
-      <section id="finish" class="screen"><div class="finish-card"><div class="success-icon">✓</div><span class="step">ĐÃ HOÀN THÀNH</span><h1>Cảm ơn bạn!</h1><p id="finishText"></p><div id="scoreBox" class="score"></div><p class="hint">Bạn có thể đóng trang này sau khi nhận thông báo nộp thành công.</p></div></section>
+      <section id="finish" class="screen"><div class="finish-card"><div class="success-icon">✓</div><span class="step">ĐÃ HOÀN THÀNH</span><h1>Cảm ơn bạn!</h1><p id="finishText"></p><div id="scoreBox" class="score"></div><p id="finishDuration" class="finish-duration"></p><p class="hint">Bạn có thể đóng trang này sau khi nhận thông báo nộp thành công.</p></div>
+        <aside class="leaderboard-board finish-board" aria-label="Bảng xếp hạng TOP 3 sau khi nộp bài">
+          <div class="leaderboard-heading"><div><span class="eyebrow">BẢNG THÀNH TÍCH</span><h2>🏆 TOP 3 · Học viên nổi bật</h2><p>Ưu tiên nhiều câu đúng, cùng điểm thì xét ai nhanh hơn.</p></div><button type="button" class="leaderboard-refresh" id="refreshBoardFinish">↻ Làm mới</button></div>
+          <div id="leaderboardFinish" class="leaderboard-podium" aria-live="polite"><p class="leaderboard-info">Đang tải bảng xếp hạng…</p></div>
+        </aside>
+      </section>
     </main><footer>Bài kiểm tra kiến thức trưng bày · Karofi PLATINUM M25 · Kênh GT</footer>
   </div>
-  <script src="config.js"></script><script src="app.js"></script>
+  <script src="config.js"></script><script src="app.js?v=m25top3-1"></script>
 </body>
 </html>
